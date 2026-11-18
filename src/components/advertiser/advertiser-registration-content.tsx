@@ -69,7 +69,7 @@ export default function AdvertiserRegistrationContent() {
 
     // Profile
     birthday: "",
-    nationality: "",
+    nationality: "Brasil",
     document: "",
     phone: "",
 
@@ -169,7 +169,7 @@ export default function AdvertiserRegistrationContent() {
 
   // Navegação de sub-etapas - Verification Step
   const handleNextVerificationSubstep = () => {
-    if (verificationSubstep === 1 && formData.documentFrontFile && formData.documentBackFile) {
+    if (verificationSubstep === 1) {
       setVerificationSubstep(2);
     }
   };
@@ -182,7 +182,7 @@ export default function AdvertiserRegistrationContent() {
 
   const canProceedVerificationSubstep = (): boolean => {
     if (verificationSubstep === 1) {
-      return !!(formData.documentFrontFile && formData.documentBackFile);
+      return true;
     }
     return false;
   };
@@ -278,6 +278,7 @@ export default function AdvertiserRegistrationContent() {
   // Determinar props de sub-etapa baseado no step atual
   const getSubstepProps = () => {
     if (currentStep === 1) {
+      if (accountSubstep === 1) return {};
       return {
         substep: accountSubstep,
         totalSubsteps: formData.emailVerified ? 1 : 2,

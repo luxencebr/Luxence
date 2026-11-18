@@ -43,13 +43,6 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!documentFrontFile || !documentBackFile || !selfieWithDocumentFile) {
-      return NextResponse.json(
-        { error: "Todas as fotos de documento são obrigatórias." },
-        { status: 400 },
-      );
-    }
-
     // Verificar email duplicado (excluindo usuários com soft delete)
     const existingUser = await prisma.user.findUnique({ 
       where: { email, isDeleted: false } 
@@ -99,34 +92,40 @@ export async function POST(req: Request) {
     const verificationFolder = `verification/${user.id}`;
     const uniqueId = randomUUID();
 
-    let documentFrontPhoto: string;
-    let documentBackPhoto: string;
-    let selfieWithDocument: string;
+    let documentFrontPhoto = "";
+    let documentBackPhoto = "";
+    let selfieWithDocument = "";
 
     try {
-      const frontBuffer = Buffer.from(await documentFrontFile.arrayBuffer());
-      documentFrontPhoto = await uploadToSpaces({
-        buffer: frontBuffer,
-        filename: `${uniqueId}-front-${documentFrontFile.name}`,
-        contentType: documentFrontFile.type,
-        folder: verificationFolder,
-      });
+      if (documentFrontFile?.size) {
+        const frontBuffer = Buffer.from(await documentFrontFile.arrayBuffer());
+        documentFrontPhoto = await uploadToSpaces({
+          buffer: frontBuffer,
+          filename: `${uniqueId}-front-${documentFrontFile.name}`,
+          contentType: documentFrontFile.type,
+          folder: verificationFolder,
+        });
+      }
 
-      const backBuffer = Buffer.from(await documentBackFile.arrayBuffer());
-      documentBackPhoto = await uploadToSpaces({
-        buffer: backBuffer,
-        filename: `${uniqueId}-back-${documentBackFile.name}`,
-        contentType: documentBackFile.type,
-        folder: verificationFolder,
-      });
+      if (documentBackFile?.size) {
+        const backBuffer = Buffer.from(await documentBackFile.arrayBuffer());
+        documentBackPhoto = await uploadToSpaces({
+          buffer: backBuffer,
+          filename: `${uniqueId}-back-${documentBackFile.name}`,
+          contentType: documentBackFile.type,
+          folder: verificationFolder,
+        });
+      }
 
-      const selfieBuffer = Buffer.from(await selfieWithDocumentFile.arrayBuffer());
-      selfieWithDocument = await uploadToSpaces({
-        buffer: selfieBuffer,
-        filename: `${uniqueId}-selfie-${selfieWithDocumentFile.name}`,
-        contentType: selfieWithDocumentFile.type,
-        folder: verificationFolder,
-      });
+      if (selfieWithDocumentFile?.size) {
+        const selfieBuffer = Buffer.from(await selfieWithDocumentFile.arrayBuffer());
+        selfieWithDocument = await uploadToSpaces({
+          buffer: selfieBuffer,
+          filename: `${uniqueId}-selfie-${selfieWithDocumentFile.name}`,
+          contentType: selfieWithDocumentFile.type,
+          folder: verificationFolder,
+        });
+      }
     } catch (uploadError: any) {
       console.error("Upload error:", uploadError);
       // Rollback: deletar usuário se upload falhar

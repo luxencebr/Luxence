@@ -252,7 +252,6 @@ export default function AccountStep({
     const confirmPasswordValid = formData.password === formData.confirmPassword && formData.confirmPassword;
     const genderValid = !!formData.gender;
     const preferencesValid = formData.preferences && formData.preferences.length > 0;
-    const emailVerified = !!formData.emailVerified;
 
     return (
       nameValidation.valid &&
@@ -262,8 +261,7 @@ export default function AccountStep({
       passwordValidation.valid &&
       confirmPasswordValid &&
       genderValid &&
-      preferencesValid &&
-      emailVerified
+      preferencesValid
     );
   }, [formData, emailExists, emailChecking]);
 
@@ -598,6 +596,12 @@ export default function AccountStep({
           {preferencesError && touched.preferences && (
             <small className={styles.error}>{t(preferencesError)}</small>
           )}
+        </div>
+        <div className={styles.verificationActions}>
+          <button type="button" onClick={handleSendVerificationCode} disabled={!canProceedToVerification || sendingCode} className={styles.resendButton}>
+            {sendingCode ? t("Enviando...") : t("Verificar e-mail (opcional)")}
+          </button>
+          {codeError && <small className={styles.error}>{t(codeError)}</small>}
         </div>
       </div>
       )}

@@ -87,22 +87,11 @@ export default function VerificationStep({
   }, [formData.selfieWithDocumentFile]);
 
   useEffect(() => {
-    const hasFront = !!formData.documentFrontFile;
-    const hasBack = !!formData.documentBackFile;
-    const hasSelfie = !!formData.selfieWithDocumentFile;
-
-    // Erros locais
-    if (!hasFront) setFrontError("Envie a frente do documento.");
-    if (!hasBack) setBackError("Envie o verso do documento.");
-    if (substep === 2 && !hasSelfie)
-      setSelfieError(
-        "Envie uma selfie segurando o documento ao lado do rosto.",
-      );
-
-    // Validação geral da etapa
-    const isValid = hasFront && hasBack && hasSelfie;
-
-    onValidate?.(isValid);
+    // Os documentos são opcionais nesta etapa.
+    setFrontError(null);
+    setBackError(null);
+    setSelfieError(null);
+    onValidate?.(true);
   }, [
     formData.documentFrontFile,
     formData.documentBackFile,
@@ -117,8 +106,8 @@ export default function VerificationStep({
         <h2>{t("Verificação de Identidade")}</h2>
         <p>
           {substep === 1
-            ? t("Envie fotos nítidas da frente e verso do seu documento.")
-            : t("Agora uma selfie segurando o documento ao lado do rosto.")}
+            ? t("Fotos do documento são opcionais. Você pode avançar sem enviá-las.")
+            : t("A selfie com o documento também é opcional.")}
         </p>
       </div>
 
