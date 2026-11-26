@@ -54,6 +54,7 @@ async function getCatalog(
 
     const whereClause = {
       verificationStatus: "GREEN" as const,
+      isPreRegistrationDraft: false,
       profile: {
         isNot: null,
       },

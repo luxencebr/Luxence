@@ -352,16 +352,17 @@ model Producer {
 
   isVerified    Boolean   @default(false)
   verificationStatus STATUS @default(YELLOW)
+  isPreRegistrationDraft Boolean @default(false)
 
   name        String
-  birthday    DateTime
-  nationality String
-  document    String    @unique
-  phone       String
+  birthday    DateTime?
+  nationality String?
+  document    String?   @unique
+  phone       String?
 
-  documentFrontPhoto  String
-  documentBackPhoto   String
-  selfieWithDocument  String
+  documentFrontPhoto  String?
+  documentBackPhoto   String?
+  selfieWithDocument  String?
 
   profile ProducerProfile? @relation("ProducerProfileRelation")
 }

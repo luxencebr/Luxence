@@ -32,6 +32,7 @@ export async function GET() {
     // Filtro base para todos os produtores
     const baseWhere = {
       verificationStatus: "GREEN" as const,
+      isPreRegistrationDraft: false,
       profile: {
         isNot: null,
       },

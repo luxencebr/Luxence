@@ -27,8 +27,8 @@ interface Advertiser {
   gender: "MALE" | "FEMALE" | "TRANS";
   signature: "COPPER" | "SILVER" | "GOLD" | "DIAMOND";
   verificationStatus: "RED" | "YELLOW" | "GREEN";
-  phone: string;
-  document: string;
+  phone: string | null;
+  document: string | null;
   createdAt: string;
   profile: {
     id: number;
@@ -192,7 +192,8 @@ export default function AdvertisersPage() {
     });
   };
 
-  const formatPhone = (phone: string) => {
+  const formatPhone = (phone: string | null) => {
+    if (!phone) return "—";
     // Remove todos os caracteres não numéricos
     const cleanPhone = phone.replace(/\D/g, "");
 
@@ -848,7 +849,7 @@ export default function AdvertisersPage() {
                               onClick={() =>
                                 sendWhatsAppMessage(
                                   advertiser.id,
-                                  advertiser.phone,
+                                  advertiser.phone ?? "",
                                   advertiser.name,
                                 )
                               }

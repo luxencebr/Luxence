@@ -16,7 +16,8 @@ import { useSiteLocale } from "@/lib/site-locale";
 import { siteCopy } from "@/lib/site-copy";
 import { uiText } from "@/lib/ui-text";
 
-function calculateAge(birthday: string | Date) {
+function calculateAge(birthday: string | Date | null) {
+  if (!birthday) return 0;
   const birth = new Date(birthday);
   const today = new Date();
 
@@ -671,7 +672,7 @@ export default function CatalogPage() {
           <ProductsCatalog
             producers={visibleProducers.map((p) => ({
               ...p,
-              age: calculateAge(p.birthday),
+              age: p.birthday ? calculateAge(p.birthday) : (p.profile?.age ?? 0),
             }))}
           />
         )}

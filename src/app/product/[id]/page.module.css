@@ -28,3 +28,15 @@
   align-items: start;
   gap: 16px;
 }
+
+.draftNotice {
+  margin-top: 12vh;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid #685a20;
+  border-radius: 16px;
+  background: #242424;
+  color: #f4f1ea;
+}
+
+.draftNotice p { color: #c9c4b7; line-height: 1.6; }
+.draftNotice a { display: inline-flex; min-height: 48px; align-items: center; padding: .7rem 1.1rem; border-radius: 8px; background: #dfc544; color: #171717; font-weight: 700; text-decoration: none; }

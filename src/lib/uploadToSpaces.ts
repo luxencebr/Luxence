@@ -5,6 +5,7 @@ interface UploadToSpacesParams {
   filename: string;
   contentType: string;
   folder?: string;
+  acl?: "private" | "public-read";
 }
 
 const s3 = new S3Client({
@@ -21,6 +22,7 @@ export async function uploadToSpaces({
   filename,
   contentType,
   folder,
+  acl = "public-read",
 }: UploadToSpacesParams): Promise<string> {
   const bucket = process.env.DO_SPACES_BUCKET!;
   const key = folder ? `${folder}/${filename}` : filename;
@@ -30,7 +32,7 @@ export async function uploadToSpaces({
     Key: key,
     Body: buffer,
     ContentType: contentType,
-    ACL: "public-read", // fundamental para acesso via URL
+    ACL: acl,
   });
 
   await s3.send(command);

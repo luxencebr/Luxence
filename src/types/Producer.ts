@@ -29,16 +29,17 @@ export interface Producer {
   signature: "COPPER" | "SILVER" | "GOLD" | "DIAMOND";
   verificationStatus: "YELLOW" | "GREEN" | "RED";
   isVerified: boolean;
+  isPreRegistrationDraft?: boolean;
 
   name: string;
-  birthday: Date;
-  document: string;
-  nationality: string;
-  phone: string;
+  birthday: Date | null;
+  document: string | null;
+  nationality: string | null;
+  phone: string | null;
 
-  documentFrontPhoto: string;
-  documentBackPhoto: string;
-  selfieWithDocument: string;
+  documentFrontPhoto: string | null;
+  documentBackPhoto: string | null;
+  selfieWithDocument: string | null;
 
   profile: ProducerProfile;
 }

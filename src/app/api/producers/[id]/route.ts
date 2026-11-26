@@ -96,6 +96,12 @@ export async function GET(
       );
     }
 
+    const session = await auth();
+    const isOwner = session?.user?.id === String(producer.user.id);
+    if (producer.isPreRegistrationDraft && !isOwner) {
+      return NextResponse.json({ error: "Perfil não encontrado" }, { status: 404 });
+    }
+
     const profileId = producer.profile!.id;
     const startOfCurrentWeek = getStartOfCurrentWeek();
     const lastUpdated = producer.profile!.lastWeekViewsUpdatedAt;
@@ -131,8 +137,6 @@ export async function GET(
       });
     }
 
-    const session = await auth();
-    const isOwner = session?.user?.id === String(producer.user.id);
     const identity = isOwner ? null : getVisitorIdentity(request, session?.user?.id);
     const countedViews = identity
       ? await countUniqueProfileView(profileId, identity.visitorHash)

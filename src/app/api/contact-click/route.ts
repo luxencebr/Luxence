@@ -13,9 +13,9 @@ export async function POST(request: Request) {
     }
     const profile = await prisma.producerProfile.findUnique({
       where: { id },
-      select: { id: true, producer: { select: { verificationStatus: true, user: { select: { isDeleted: true } } } } },
+      select: { id: true, producer: { select: { verificationStatus: true, isPreRegistrationDraft: true, user: { select: { isDeleted: true } } } } },
     });
-    if (!profile || profile.producer.user.isDeleted || profile.producer.verificationStatus !== "GREEN") {
+    if (!profile || profile.producer.user.isDeleted || profile.producer.isPreRegistrationDraft || profile.producer.verificationStatus !== "GREEN") {
       return NextResponse.json({ error: "Perfil não encontrado" }, { status: 404 });
     }
     const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";

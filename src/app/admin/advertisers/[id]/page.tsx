@@ -29,11 +29,11 @@ interface AdvertiserDetails {
   name: string;
   producerName: string;
   email: string;
-  phone: string;
+  phone: string | null;
   gender: "MALE" | "FEMALE" | "TRANS";
-  document: string;
-  nationality: string;
-  birthday: string;
+  document: string | null;
+  nationality: string | null;
+  birthday: string | null;
   signature: "COPPER" | "SILVER" | "GOLD" | "DIAMOND";
   verificationStatus: "RED" | "YELLOW" | "GREEN";
   isVerified: boolean;
@@ -391,11 +391,13 @@ export default function AdvertiserDetailsPage() {
     }).format(value);
   };
 
-  const formatCPF = (cpf: string) => {
+  const formatCPF = (cpf: string | null) => {
+    if (!cpf) return "—";
     return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
   };
 
-  const formatPhone = (phone: string) => {
+  const formatPhone = (phone: string | null) => {
+    if (!phone) return "—";
     const cleanPhone = phone.replace(/\D/g, "");
     if (cleanPhone.length === 11) {
       return `(${cleanPhone.slice(0, 2)}) ${cleanPhone.slice(2, 7)}-${cleanPhone.slice(7)}`;
@@ -406,7 +408,7 @@ export default function AdvertiserDetailsPage() {
     return phone;
   };
 
-  const formatDateForDisplay = (isoDate: string) => {
+  const formatDateForDisplay = (isoDate: string | null) => {
     if (!isoDate) return "";
     try {
       // Extrair apenas a parte da data (YYYY-MM-DD) ignorando o horário e timezone
@@ -418,7 +420,8 @@ export default function AdvertiserDetailsPage() {
     }
   };
 
-  const formatDateForInput = (isoDate: string) => {
+  const formatDateForInput = (isoDate: string | null) => {
+    if (!isoDate) return "";
     if (!isoDate) return "";
     try {
       // Extrair apenas a parte da data (YYYY-MM-DD) ignorando o horário e timezone
@@ -1348,11 +1351,11 @@ export default function AdvertiserDetailsPage() {
                         {formatPhone(advertiser.phone)}
                       </p>
                       <div className={styles.cardActionButtons}>
-                        {hasPendencies && (
+                        {advertiser.phone && hasPendencies && (
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              sendWhatsAppMessage(advertiser.phone, true);
+                              sendWhatsAppMessage(advertiser.phone ?? "", true);
                             }}
                             className={`${styles.cardActionButton} ${styles.alertButton}`}
                             title="Enviar mensagem de alerta sobre pendências"
@@ -1360,16 +1363,16 @@ export default function AdvertiserDetailsPage() {
                             <AlertTriangle size={16} />
                           </button>
                         )}
-                        <button
+                        {advertiser.phone && <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            sendWhatsAppMessage(advertiser.phone, false);
+                            sendWhatsAppMessage(advertiser.phone ?? "", false);
                           }}
                           className={`${styles.cardActionButton} ${styles.whatsappButton}`}
                           title="Abrir WhatsApp"
                         >
                           <ExternalLink size={16} />
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   )}

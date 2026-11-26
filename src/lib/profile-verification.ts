@@ -56,6 +56,15 @@ export async function verifyProfileCompletion(
     };
   }
 
+  if (producer.isPreRegistrationDraft) {
+    return {
+      status: STATUS.YELLOW,
+      isComplete: false,
+      missingFields: ["Pré-cadastro salvo: conclua os dados restantes"],
+      completedFields: [],
+    };
+  }
+
   const checks: ProfileVerificationChecks = {
     hasProfileName: !!producer.profile.name && producer.profile.name.trim().length > 0,
     hasProfileAge: !!producer.profile.age && producer.profile.age >= 18 && producer.profile.age <= 99,

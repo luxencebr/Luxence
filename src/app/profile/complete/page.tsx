@@ -8,7 +8,7 @@ import styles from "./page.module.css";
 
 type Option = { id: number; label: string; name: string };
 type Initial = {
-  producerId: number; name: string; age: number | null; images: number;
+  producerId: number; isPreRegistrationDraft: boolean; name: string; age: number | null; images: number;
   contact: { contactId: number; value: string } | null;
   prices: { priceId: number; value: number }[];
   payments: { paymentId: number }[];
@@ -68,7 +68,7 @@ export default function CompleteProfilePage() {
 
   return <section className={styles.page}>
     <h1>{t("Concluir perfil")}</h1>
-    <p className={styles.intro}>{t("Preencha os dados abaixo para publicar seu perfil no catálogo.")}</p>
+    <p className={styles.intro}>{initial.isPreRegistrationDraft ? t("Seu pré-cadastro está salvo como privado. Preencha os dados restantes para concluir o perfil.") : t("Preencha os dados abaixo para publicar seu perfil no catálogo.")}</p>
     <form onSubmit={submit} className={styles.form}>
       <div className={styles.grid}>
         <label className={styles.wide}>{t("Foto do perfil")}{initial.images > 0 ? ` (${initial.images} ${t("já cadastrada(s)")})` : " *"}
@@ -93,8 +93,14 @@ export default function CompleteProfilePage() {
         </label>
         <label>{t("Cidade")}<input name="city" defaultValue={initial.location.city} required maxLength={100} /></label>
         <label>{t("Estado (UF)")}<input name="state" defaultValue={initial.location.state} required minLength={2} maxLength={2} /></label>
+        {initial.isPreRegistrationDraft && <>
+          <label>{t("Data de nascimento")}<input name="birthday" type="date" required /></label>
+          <label>{t("Nacionalidade")}<input name="nationality" defaultValue="Brasil" required maxLength={80} /></label>
+          <label>{t("Documento (CPF ou equivalente)")}<input name="document" required minLength={8} maxLength={40} /></label>
+          <label>{t("Telefone pessoal")}<input name="phone" type="tel" required minLength={10} maxLength={30} /></label>
+        </>}
       </div>
-      <p className={styles.hint}>{t("O público atendido será preenchido com sua escolha no cadastro. Confira cidade e estado antes de continuar.")}</p>
+      <p className={styles.hint}>{initial.isPreRegistrationDraft ? t("Esses dados de identificação ficam privados e permitem continuar do rascunho para a análise do perfil.") : t("O público atendido será preenchido com sua escolha no cadastro. Confira cidade e estado antes de continuar.")}</p>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <button disabled={saving} type="submit">{saving ? t("Salvando...") : t("Concluir perfil")}</button>
     </form>

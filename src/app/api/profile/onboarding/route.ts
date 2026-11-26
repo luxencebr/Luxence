@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { deleteProfileImageUrl, uploadProfileImage } from "@/lib/profile-media";
+import { deleteProfileImageUrl, publishProfileImage, uploadProfileImage } from "@/lib/profile-media";
 import { updateProducerVerificationStatus } from "@/lib/profile-verification";
 import { prisma } from "@/utils/prisma";
 import { NextResponse } from "next/server";
@@ -44,6 +44,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     producerId: producer.id,
     profileId: producer.profile.id,
+    isPreRegistrationDraft: producer.isPreRegistrationDraft,
     name: producer.profile.name || "",
     age: producer.profile.age,
     images: Array.isArray(producer.profile.images) ? producer.profile.images.length : 0,
@@ -78,6 +79,10 @@ export async function POST(request: Request) {
     const state = String(data.get("state") || "").trim().toUpperCase();
     const city = String(data.get("city") || "").trim();
     const file = data.get("image");
+    const birthdayInput = String(data.get("birthday") || "");
+    const nationality = String(data.get("nationality") || "").trim();
+    const document = String(data.get("document") || "").trim();
+    const phone = String(data.get("phone") || "").trim();
     const existingImages = Array.isArray(producer.profile.images) ? producer.profile.images : [];
 
     if (!/^[a-zA-ZÀ-ÿ\s]{2,80}$/.test(name) || !Number.isInteger(age) || age < 18 || age > 99 ||
@@ -87,6 +92,29 @@ export async function POST(request: Request) {
         !/^[A-Z]{2}$/.test(state) || !city || city.length > 100 ||
         (existingImages.length === 0 && (!(file instanceof File) || file.size === 0))) {
       return NextResponse.json({ error: "Preencha todos os dados obrigatórios, incluindo uma foto e um valor válido." }, { status: 400 });
+    }
+
+    let birthday: Date | undefined;
+    if (producer.isPreRegistrationDraft) {
+      const parsedBirthday = new Date(`${birthdayInput}T00:00:00.000Z`);
+      const now = new Date();
+      const ageAtBirthday = now.getUTCFullYear() - parsedBirthday.getUTCFullYear() -
+        (now < new Date(Date.UTC(now.getUTCFullYear(), parsedBirthday.getUTCMonth(), parsedBirthday.getUTCDate())) ? 1 : 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthdayInput) || Number.isNaN(parsedBirthday.getTime()) ||
+          ageAtBirthday < 18 || ageAtBirthday > 99 || !nationality || nationality.length > 80 ||
+          document.replace(/\D/g, "").length < 8 || document.length > 40 ||
+          phone.replace(/\D/g, "").length < 10 || phone.length > 30) {
+        return NextResponse.json({ error: "Informe nascimento, nacionalidade, documento e telefone válidos para continuar." }, { status: 400 });
+      }
+      if (producer.profile.age !== ageAtBirthday) {
+        return NextResponse.json({ error: "A idade deve corresponder à data de nascimento informada." }, { status: 400 });
+      }
+      const duplicateDocument = await prisma.producer.findFirst({
+        where: { document: { in: [document, document.replace(/\D/g, "")] }, id: { not: producer.id } },
+        select: { id: true },
+      });
+      if (duplicateDocument) return NextResponse.json({ error: "Este documento já está cadastrado." }, { status: 400 });
+      birthday = parsedBirthday;
     }
 
     const audience = [...new Set(producer.user.preferences
@@ -108,11 +136,22 @@ export async function POST(request: Request) {
 
     if (file instanceof File && file.size > 0) {
       if (existingImages.length >= 3) return NextResponse.json({ error: "Limite de fotos do plano gratuito atingido." }, { status: 400 });
-      newImage = await uploadProfileImage(producer.profile.id, file);
+      newImage = await uploadProfileImage(producer.profile.id, file, { isPrivate: producer.isPreRegistrationDraft });
     }
 
     const profileId = producer.profile.id;
     await prisma.$transaction(async (tx) => {
+      if (birthday) {
+        await tx.producer.update({
+          where: { id: producer.id },
+          data: {
+            birthday,
+            nationality,
+            document,
+            phone,
+          },
+        });
+      }
       await tx.producerProfile.update({
         where: { id: profileId },
         data: {
@@ -153,6 +192,12 @@ export async function POST(request: Request) {
       });
     });
     saved = true;
+
+    if (birthday) {
+      const images = (newImage ? [...existingImages, newImage] : existingImages) as Array<{ url?: string }>;
+      await Promise.all(images.flatMap((image) => image.url ? [publishProfileImage(image.url)] : []));
+      await prisma.producer.update({ where: { id: producer.id }, data: { isPreRegistrationDraft: false } });
+    }
 
     const verification = await updateProducerVerificationStatus(producer.id);
     return NextResponse.json({ ...verification, producerId: producer.id });

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useEffect } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 
 import type { Producer } from "@/types/Producer";
@@ -36,7 +37,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   useEffect(() => {
     const fetchProducer = async () => {
       try {
-        const response = await fetch(`/api/producers/${id}`);
+        const response = await fetch(`/api/producers/${id}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Perfil não encontrado");
         const data = await response.json();
         setProducer(data);
@@ -95,6 +96,14 @@ export default function ProductPage({ params }: ProductPageProps) {
   }
 
   const canEdit = Number(session?.user?.producerId) === producer.id;
+
+  if (producer.isPreRegistrationDraft && canEdit) {
+    return <section className={`${styles.productPage} ${styles.draftNotice}`}>
+      <h1>Seu pré-cadastro está salvo</h1>
+      <p>Este perfil está privado e não aparece no catálogo. Continue preenchendo os dados para concluir o cadastro.</p>
+      <Link href="/profile/complete">Continuar cadastro</Link>
+    </section>;
+  }
 
   return (
     <div className={styles.productPage}>

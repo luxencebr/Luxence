@@ -96,6 +96,12 @@ export default function SignupPage() {
 
     if (!role) return;
 
+    if (role === "ADVERTISER") {
+      setIsOpen(false);
+      router.push("/advertiser");
+      return;
+    }
+
     const result = (await register(e, {
       setErrors,
       setSuccess,
