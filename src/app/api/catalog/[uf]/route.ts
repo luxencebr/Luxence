@@ -74,7 +74,11 @@ async function getCatalog(
       orderBy: { id: "asc" },
       include: {
         user: {
-          include: {
+          select: {
+            id: true,
+            name: true,
+            gender: true,
+            createdAt: true,
             locality: true,
           },
         },
