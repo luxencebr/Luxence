@@ -5,37 +5,68 @@ export async function POST(req: Request) {
   try {
     const { email, code } = await req.json();
 
-    if (!email || !code) {
+    if (
+      typeof email !== "string" ||
+      typeof code !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !/^\d{6}$/.test(code)
+    ) {
       return Response.json(
         { error: "Email e código são obrigatórios." },
         { status: 400 }
       );
     }
 
-    // Hash do código para comparar com o banco
-    const hashedToken = crypto.createHash("sha256").update(code).digest("hex");
-
-    // Buscar token no banco
-    const verificationToken = await prisma.emailVerificationToken.findFirst({
-      where: {
-        email,
-        token: hashedToken,
-        expiresAt: {
-          gt: new Date(),
-        },
-      },
+    const now = new Date();
+    const latestToken = await prisma.emailVerificationToken.findFirst({
+      where: { email, expiresAt: { gt: now } },
+      orderBy: { createdAt: "desc" },
     });
 
-    if (!verificationToken) {
+    if (!latestToken) {
       return Response.json(
         { error: "Código inválido ou expirado." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Deletar token usado
-    await prisma.emailVerificationToken.delete({
-      where: { id: verificationToken.id },
+    if (latestToken.verifiedAt) {
+      return Response.json({ ok: true, verified: true });
+    }
+
+    if (latestToken.attempts >= 5) {
+      return Response.json(
+        { error: "Limite de tentativas excedido. Solicite um novo código." },
+        { status: 429 },
+      );
+    }
+
+    // Hash do código para comparar com o banco
+    const hashedToken = crypto.createHash("sha256").update(code).digest("hex");
+
+    const tokenMatches = crypto.timingSafeEqual(
+      Buffer.from(latestToken.token, "hex"),
+      Buffer.from(hashedToken, "hex"),
+    );
+
+    if (!tokenMatches) {
+      const attempts = latestToken.attempts + 1;
+      await prisma.emailVerificationToken.update({
+        where: { id: latestToken.id },
+        data: {
+          attempts,
+          ...(attempts >= 5 ? { expiresAt: now } : {}),
+        },
+      });
+      return Response.json(
+        { error: "Código inválido ou expirado." },
+        { status: attempts >= 5 ? 429 : 400 }
+      );
+    }
+
+    await prisma.emailVerificationToken.update({
+      where: { id: latestToken.id },
+      data: { verifiedAt: now },
     });
 
     return Response.json({ ok: true, verified: true });

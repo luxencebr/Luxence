@@ -18,7 +18,7 @@ function getResend() {
 async function sendVerificationEmail(email: string, code: string) {
   const resend = getResend();
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: "Luxence <no-reply@luxence.com.br>",
     replyTo: "contato@luxence.com.br",
     to: email,
@@ -51,15 +51,19 @@ async function sendVerificationEmail(email: string, code: string) {
       </html>
     `,
   });
+
+  if (error) {
+    throw new Error(`Resend rejected verification email: ${error.message}`);
+  }
 }
 
 export async function POST(req: Request) {
   try {
     const { email } = await req.json();
 
-    if (!email) {
+    if (typeof email !== "string" || !email || email !== email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return Response.json(
-        { error: "Email é obrigatório." },
+        { error: "Informe um email válido." },
         { status: 400 }
       );
     }
@@ -76,13 +80,35 @@ export async function POST(req: Request) {
       );
     }
 
-    // Deletar tokens antigos deste email
+    const now = new Date();
+    const lastMinute = new Date(now.getTime() - 60 * 1000);
+    const lastHour = new Date(now.getTime() - 60 * 60 * 1000);
+    const recentSendCount = await prisma.emailVerificationToken.count({
+      where: { email, createdAt: { gte: lastHour } },
+    });
+    const recentSend = await prisma.emailVerificationToken.findFirst({
+      where: { email, createdAt: { gte: lastMinute } },
+      select: { id: true },
+    });
+
+    if (recentSend || recentSendCount >= 5) {
+      return Response.json(
+        { error: "Aguarde antes de solicitar outro código." },
+        { status: 429 },
+      );
+    }
+
+    // Limpar tokens antigos e invalidar qualquer código anterior para este email.
     await prisma.emailVerificationToken.deleteMany({
-      where: { email },
+      where: { createdAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
+    });
+    await prisma.emailVerificationToken.updateMany({
+      where: { email, expiresAt: { gt: now } },
+      data: { expiresAt: now },
     });
 
     // Gerar código de 6 dígitos
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const code = crypto.randomInt(100000, 1000000).toString();
 
     // Hash do código para armazenar no banco
     const hashedToken = crypto
@@ -91,16 +117,21 @@ export async function POST(req: Request) {
       .digest("hex");
 
     // Criar token no banco (expira em 15 minutos)
-    await prisma.emailVerificationToken.create({
+    const verificationToken = await prisma.emailVerificationToken.create({
       data: {
         email,
         token: hashedToken,
-        expiresAt: new Date(Date.now() + 1000 * 60 * 15),
+        expiresAt: new Date(now.getTime() + 1000 * 60 * 15),
       },
     });
 
     // Enviar email
-    await sendVerificationEmail(email, code);
+    try {
+      await sendVerificationEmail(email, code);
+    } catch (error) {
+      await prisma.emailVerificationToken.delete({ where: { id: verificationToken.id } });
+      throw error;
+    }
 
     return Response.json({ ok: true });
   } catch (error) {

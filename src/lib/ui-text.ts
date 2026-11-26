@@ -1,7 +1,7 @@
 import type { SiteLocale } from "./site-locale";
 
 const translations: Record<string, { en: string; es: string }> = {
-  "Verificar e-mail (opcional)": { en: "Verify email (optional)", es: "Verificar correo (opcional)" },
+  "Verificar e-mail": { en: "Verify email", es: "Verificar correo" },
   "Fotos do documento são opcionais. Você pode avançar sem enviá-las.": { en: "Document photos are optional. You may continue without uploading them.", es: "Las fotos del documento son opcionales. Puedes continuar sin subirlas." },
   "A selfie com o documento também é opcional.": { en: "The selfie with your document is also optional.", es: "La selfie con el documento también es opcional." },
   "Concluir perfil": { en: "Complete profile", es: "Completar perfil" },

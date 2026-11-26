@@ -599,7 +599,7 @@ export default function AccountStep({
         </div>
         <div className={styles.verificationActions}>
           <button type="button" onClick={handleSendVerificationCode} disabled={!canProceedToVerification || sendingCode} className={styles.resendButton}>
-            {sendingCode ? t("Enviando...") : t("Verificar e-mail (opcional)")}
+            {sendingCode ? t("Enviando...") : t("Verificar e-mail")}
           </button>
           {codeError && <small className={styles.error}>{t(codeError)}</small>}
         </div>

@@ -85,24 +85,47 @@ export async function POST(req: Request) {
     const [day, month, year] = birthday.split("/");
     const birthdayDate = new Date(`${year}-${month}-${day}`);
 
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        gender,
-        preferences: {
-          create: preferences.map((pref) => ({ gender: pref })),
+    const user = await prisma.$transaction(async (tx) => {
+      const verifiedToken = await tx.emailVerificationToken.findFirst({
+        where: {
+          email,
+          verifiedAt: { not: null },
+          expiresAt: { gt: new Date() },
         },
-        role: "ADVERTISER",
-        termsAccepted: true,
-        termsAcceptedAt: new Date(),
-        termsVersion: TERMS_VERSION,
-        imageUseAccepted: true,
-        imageUseAcceptedAt: new Date(),
-        imageUseTermsVersion: TERMS_VERSION,
-      },
+        orderBy: { createdAt: "desc" },
+      });
+
+      if (!verifiedToken) return null;
+
+      const createdUser = await tx.user.create({
+        data: {
+          name,
+          email,
+          password: hashedPassword,
+          gender,
+          preferences: {
+            create: preferences.map((pref) => ({ gender: pref })),
+          },
+          role: "ADVERTISER",
+          termsAccepted: true,
+          termsAcceptedAt: new Date(),
+          termsVersion: TERMS_VERSION,
+          imageUseAccepted: true,
+          imageUseAcceptedAt: new Date(),
+          imageUseTermsVersion: TERMS_VERSION,
+        },
+      });
+
+      await tx.emailVerificationToken.delete({ where: { id: verifiedToken.id } });
+      return createdUser;
     });
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Verifique seu e-mail para concluir o cadastro." },
+        { status: 400 },
+      );
+    }
 
     // ========== UPLOAD DE DOCUMENTOS ==========
     const verificationFolder = `verification/${user.id}`;
