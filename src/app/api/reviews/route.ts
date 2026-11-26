@@ -1,17 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/email";
 
 import { prisma } from "@/utils/prisma";
-
-function getResend() {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
-  return new Resend(apiKey);
-}
 
 async function sendReviewNotificationEmail(
   email: string,
@@ -19,14 +9,11 @@ async function sendReviewNotificationEmail(
   reviewerName: string,
   profileId: number,
 ) {
-  const resend = getResend();
-
   const reviewLink = `${process.env.NEXTAUTH_URL}/product/${profileId}`;
 
-  await resend.emails.send({
-    from: "Luxence <no-reply@luxence.com.br>",
-    replyTo: "contato@luxence.com.br",
+  await sendTransactionalEmail({
     to: email,
+    replyTo: "contato@luxence.com.br",
     subject: "Nova avaliação aguardando aprovação - Luxence",
     html: `
       <!DOCTYPE html>

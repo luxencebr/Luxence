@@ -2,26 +2,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 import crypto from "crypto";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/email";
 import { prisma } from "@/utils/prisma";
 
-function getResend() {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
-  return new Resend(apiKey);
-}
-
 async function sendResetEmail(email: string, link: string) {
-  const resend = getResend();
-
-  await resend.emails.send({
-    from: "Luxence <no-reply@luxence.com.br>",
-    replyTo: "contato@luxence.com.br",
+  await sendTransactionalEmail({
     to: email,
+    replyTo: "contato@luxence.com.br",
     subject: "Redefinição de senha - Luxence",
     html: `
       <!DOCTYPE html>

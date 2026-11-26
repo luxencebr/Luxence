@@ -1,13 +1,34 @@
-import { Resend } from "resend";
+const SENDER = { name: "Luxence", email: "no-reply@luxence.com.br" };
 
-function getResend() {
-  const apiKey = process.env.RESEND_API_KEY;
+export async function sendTransactionalEmail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+}): Promise<void> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) throw new Error("BREVO_API_KEY is not configured");
 
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: SENDER,
+      to: [{ email: input.to }],
+      subject: input.subject,
+      htmlContent: input.html,
+      ...(input.replyTo ? { replyTo: { email: input.replyTo } } : {}),
+    }),
+  });
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Brevo rejected transactional email (${response.status}): ${detail}`);
   }
-
-  return new Resend(apiKey);
 }
 
 export interface EmailTemplate {
@@ -19,14 +40,11 @@ export async function sendEmail(
   to: string,
   template: EmailTemplate
 ): Promise<void> {
-  const resend = getResend();
-
-  await resend.emails.send({
-    from: "Luxence <no-reply@luxence.com.br>",
-    replyTo: "contato@luxence.com.br",
+  await sendTransactionalEmail({
     to,
     subject: template.subject,
     html: template.html,
+    replyTo: "contato@luxence.com.br",
   });
 }
 

@@ -2,26 +2,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 import crypto from "crypto";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/email";
 import { prisma } from "@/utils/prisma";
 
-function getResend() {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
-  return new Resend(apiKey);
-}
-
 async function sendVerificationEmail(email: string, code: string) {
-  const resend = getResend();
-
-  const { error } = await resend.emails.send({
-    from: "Luxence <no-reply@luxence.com.br>",
-    replyTo: "contato@luxence.com.br",
+  await sendTransactionalEmail({
     to: email,
+    replyTo: "contato@luxence.com.br",
     subject: "Código de verificação - Luxence",
     html: `
       <!DOCTYPE html>
@@ -51,10 +38,6 @@ async function sendVerificationEmail(email: string, code: string) {
       </html>
     `,
   });
-
-  if (error) {
-    throw new Error(`Resend rejected verification email: ${error.message}`);
-  }
 }
 
 export async function POST(req: Request) {
