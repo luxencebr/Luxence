@@ -171,7 +171,7 @@ export default function ProfileStep({
   const [phoneChecking, setPhoneChecking] = useState(false);
   const [phoneExists, setPhoneExists] = useState(false);
 
-  const [countries, setCountries] = useState<string[]>([]);
+  const [countries, setCountries] = useState<string[]>(["Brasil"]);
 
   const handleBlur = (field: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -393,7 +393,7 @@ export default function ProfileStep({
           {t("Nacionalidade:")}
           <Dropdown
             trigger={formData.nationality || t("Selecione a nacionalidade")}
-            selectedValue={formData.nationality || ""}
+            selectedValue={formData.nationality || "Brasil"}
             triggerClassName={`${styles.trigger} ${
               touched.nationality && nationalityError ? styles.triggerError : ""
             }`}

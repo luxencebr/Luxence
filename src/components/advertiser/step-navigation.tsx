@@ -128,7 +128,7 @@ export default function StepNavigation({
           </>
         ) : (
           currentStep === totalSteps && (!hasSubsteps || isLastSubstep)
-            ? t("Finalizar")
+            ? t("Preenchimento de Perfil")
             : `${t("Próximo")} →`
         )}
       </button>

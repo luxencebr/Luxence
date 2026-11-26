@@ -56,7 +56,8 @@ export default function AdvertiserRegistrationContent() {
     documentBackFile: File | null;
     selfieWithDocumentFile: File | null;
     // Confirmation (Step 4)
-    agreed: boolean;
+    agreedTerms: boolean;
+    agreedImageUse: boolean;
   }>({
     // Account
     name: "",
@@ -78,7 +79,8 @@ export default function AdvertiserRegistrationContent() {
     documentBackFile: null,
     selfieWithDocumentFile: null,
 
-    agreed: false,
+    agreedTerms: false,
+    agreedImageUse: false,
   });
 
   // Atualização genérica
@@ -214,6 +216,8 @@ export default function AdvertiserRegistrationContent() {
       submitData.append("nationality", formData.nationality);
       submitData.append("document", formData.document);
       submitData.append("phone", formData.phone);
+      submitData.append("agreedTerms", String(formData.agreedTerms));
+      submitData.append("agreedImageUse", String(formData.agreedImageUse));
 
       // Arquivos de verificação
       if (formData.documentFrontFile) {

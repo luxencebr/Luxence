@@ -89,7 +89,7 @@ export default function CompleteProfilePage() {
           <select name="paymentOptionId" defaultValue={initial.payments[0]?.paymentId ?? ""} required><option value="" disabled>{t("Selecione")}</option>{initial.paymentOptions.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
         </label>
         <label>{t("Idioma falado")}
-          <select name="language" defaultValue={initial.languages[0]?.name ?? ""} required><option value="" disabled>{t("Selecione")}</option>{["Português", "Inglês", "Espanhol"].map(o => <option key={o}>{o}</option>)}</select>
+          <select name="language" defaultValue={initial.languages[0]?.name ?? "Português"} required>{["Português", "Inglês", "Espanhol"].map(o => <option key={o}>{o}</option>)}</select>
         </label>
         <label>{t("Cidade")}<input name="city" defaultValue={initial.location.city} required maxLength={100} /></label>
         <label>{t("Estado (UF)")}<input name="state" defaultValue={initial.location.state} required minLength={2} maxLength={2} /></label>

@@ -69,6 +69,13 @@ model User {
   emailNotifications    Boolean @default(true)
   whatsappNotifications Boolean @default(false)
 
+  termsAccepted         Boolean   @default(false)
+  termsAcceptedAt       DateTime?
+  termsVersion          String?
+  imageUseAccepted      Boolean   @default(false)
+  imageUseAcceptedAt    DateTime?
+  imageUseTermsVersion  String?
+
   // Soft delete
   isDeleted   Boolean  @default(false)
   deletedAt   DateTime?

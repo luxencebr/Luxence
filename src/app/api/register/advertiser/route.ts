@@ -4,6 +4,7 @@ import { uploadToSpaces } from "@/lib/uploadToSpaces";
 import { randomUUID } from "crypto";
 import { hash } from "bcryptjs";
 import { createFreeSubscription } from "@/lib/subscription-helpers";
+import { TERMS_VERSION } from "@/lib/terms-version";
 
 export async function POST(req: Request) {
   try {
@@ -22,6 +23,8 @@ export async function POST(req: Request) {
     const nationality = formData.get("nationality") as string;
     const document = formData.get("document") as string;
     const phone = formData.get("phone") as string;
+    const agreedTerms = formData.get("agreedTerms") === "true";
+    const agreedImageUse = formData.get("agreedImageUse") === "true";
 
     // Arquivos de verificação
     const documentFrontFile = formData.get("documentFrontFile") as File | null;
@@ -39,6 +42,13 @@ export async function POST(req: Request) {
     if (!birthday || !nationality || !document || !phone) {
       return NextResponse.json(
         { error: "Dados do perfil incompletos." },
+        { status: 400 },
+      );
+    }
+
+    if (!agreedTerms || !agreedImageUse) {
+      return NextResponse.json(
+        { error: "É necessário aceitar os termos e o uso de imagem para concluir o cadastro." },
         { status: 400 },
       );
     }
@@ -85,6 +95,12 @@ export async function POST(req: Request) {
           create: preferences.map((pref) => ({ gender: pref })),
         },
         role: "ADVERTISER",
+        termsAccepted: true,
+        termsAcceptedAt: new Date(),
+        termsVersion: TERMS_VERSION,
+        imageUseAccepted: true,
+        imageUseAcceptedAt: new Date(),
+        imageUseTermsVersion: TERMS_VERSION,
       },
     });
 

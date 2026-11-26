@@ -20,9 +20,9 @@ export default function ConfirmationStep({
   const t = (value: string) => uiText(locale, value);
   useEffect(() => {
     if (onValidate) {
-      onValidate(!!formData.agreed);
+      onValidate(!!formData.agreedTerms && !!formData.agreedImageUse);
     }
-  }, [formData.agreed]);
+  }, [formData.agreedTerms, formData.agreedImageUse]);
   return (
     <div className={styles.container}>
       {/* Cabeçalho */}
@@ -146,16 +146,16 @@ export default function ConfirmationStep({
       <label className={styles.agreement}>
         <input
           type="checkbox"
-          checked={formData.agreed || false}
-          onChange={(e) => onUpdate({ agreed: e.target.checked })}
+          checked={formData.agreedTerms || false}
+          onChange={(e) => onUpdate({ agreedTerms: e.target.checked })}
         />
         <span>
-          Concordo com os{" "}
-          <a href="#" className={styles.link}>
-            termos de serviço
-          </a>{" "}
-          e confirmo que todas as informações são verdadeiras e atuais.
+          Concordo com os <a href="/terms" target="_blank" rel="noreferrer" className={styles.link}>termos de serviço</a> e confirmo que todas as informações são verdadeiras e atuais.
         </span>
+      </label>
+      <label className={styles.agreement}>
+        <input type="checkbox" checked={formData.agreedImageUse || false} onChange={(e) => onUpdate({ agreedImageUse: e.target.checked })} />
+        <span>Concordo com os <a href="/terms#direito-de-imagem" target="_blank" rel="noreferrer" className={styles.link}>termos de serviço para uso de minha imagem como publicidade</a>.</span>
       </label>
     </div>
   );

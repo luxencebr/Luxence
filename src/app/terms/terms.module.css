@@ -1,0 +1,6 @@
+.page { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 5rem; color: var(--contrast-color); line-height: 1.7; }
+.page h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: .5rem; }
+.page > p { color: var(--contrast-complementary-color); margin-bottom: 2rem; }
+.page section { margin: 1.75rem 0; scroll-margin-top: 2rem; }
+.page h2 { font-size: 1.15rem; margin-bottom: .45rem; }
+.page section p { white-space: pre-line; }

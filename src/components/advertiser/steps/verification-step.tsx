@@ -104,11 +104,7 @@ export default function VerificationStep({
     <div className={styles.container}>
       <div className={styles.header}>
         <h2>{t("Verificação de Identidade")}</h2>
-        <p>
-          {substep === 1
-            ? t("Fotos do documento são opcionais. Você pode avançar sem enviá-las.")
-            : t("A selfie com o documento também é opcional.")}
-        </p>
+        <p>{t("A validação de identidade aumenta a confiança dos clientes. O envio é opcional; você pode avançar sem fotos dos documentos.")}</p>
       </div>
 
       <div className={styles.section}>
