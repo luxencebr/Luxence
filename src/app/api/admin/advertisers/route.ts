@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
+import { auth } from "@/auth";
 
 const prisma = new PrismaClient();
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user?.id || session.user.role !== "ADMIN") return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
     const { searchParams } = new URL(request.url);
     const planFilter = searchParams.get("plan");
     const statusFilter = searchParams.get("status");
@@ -47,7 +50,9 @@ export async function GET(request: NextRequest) {
         profile: {
           select: {
             id: true,
+            name: true,
             views: true,
+            contactClicks: { select: { id: true } },
             contacts: { select: { id: true } },
             profileViews: {
               where: {
@@ -68,6 +73,7 @@ export async function GET(request: NextRequest) {
       userId: advertiser.user.id,
       name: advertiser.user.name,
       producerName: advertiser.name,
+      profileName: advertiser.profile?.name?.trim() || advertiser.name,
       email: advertiser.user.email,
       gender: advertiser.user.gender,
       signature: advertiser.signature,
@@ -81,6 +87,7 @@ export async function GET(request: NextRequest) {
             views: advertiser.profile.views,
             weeklyViews: advertiser.profile.profileViews.length,
             contacts: advertiser.profile.contacts.length,
+            contactClicks: advertiser.profile.contactClicks.length,
           }
         : null,
     }));
@@ -97,6 +104,8 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user?.id || session.user.role !== "ADMIN") return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
     const { searchParams } = new URL(request.url);
     const advertiserId = searchParams.get("id");
     const body = await request.json();
@@ -129,7 +138,9 @@ export async function PATCH(request: NextRequest) {
         profile: {
           select: {
             id: true,
+          name: true,
             views: true,
+          contactClicks: { select: { id: true } },
             contacts: { select: { id: true } },
             profileViews: {
               where: {
@@ -149,6 +160,7 @@ export async function PATCH(request: NextRequest) {
       userId: updatedAdvertiser.user.id,
       name: updatedAdvertiser.user.name,
       producerName: updatedAdvertiser.name,
+      profileName: updatedAdvertiser.profile?.name?.trim() || updatedAdvertiser.name,
       email: updatedAdvertiser.user.email,
       gender: updatedAdvertiser.user.gender,
       signature: updatedAdvertiser.signature,
@@ -162,6 +174,7 @@ export async function PATCH(request: NextRequest) {
             views: updatedAdvertiser.profile.views,
             weeklyViews: updatedAdvertiser.profile.profileViews.length,
             contacts: updatedAdvertiser.profile.contacts.length,
+            contactClicks: updatedAdvertiser.profile.contactClicks.length,
           }
         : null,
     };

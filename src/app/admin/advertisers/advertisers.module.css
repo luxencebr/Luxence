@@ -209,7 +209,7 @@
 
 .tableWrapper::-webkit-scrollbar {
   width: 4px;
-  height: 4px;
+  height: 10px;
 }
 
 .tableWrapper::-webkit-scrollbar-track {
@@ -227,6 +227,7 @@
 
 .table {
   width: 100%;
+  min-width: 1440px;
   border-collapse: collapse;
   font-size: var(--ft-sm);
   table-layout: fixed;
@@ -255,36 +256,14 @@
   position: relative;
 }
 
-/* Larguras das Colunas */
-.table th:nth-child(1),
-.table td:nth-child(1) {
-  width: 90px;
-}
-.table th:nth-child(2),
-.table td:nth-child(2) {
-  width: 100px;
-}
-.table th:nth-child(3),
-.table td:nth-child(3) {
-  width: auto;
-  min-width: 250px;
-}
-.table th:nth-child(4),
-.table td:nth-child(4) {
-  width: 110px;
-}
-.table th:nth-child(5),
-.table td:nth-child(5) {
-  width: 110px;
-}
-.table th:nth-child(6),
-.table td:nth-child(6) {
-  width: 110px;
-}
-.table th:nth-child(7),
-.table td:nth-child(7) {
-  width: 120px;
-}
+/* Larguras fixas mantêm as colunas de métricas e anunciante legíveis. */
+.dateColumn { width: 140px; }
+.viewsColumn { width: 250px; }
+.advertiserColumn { width: 340px; }
+.genderColumn { width: 150px; }
+.planColumn { width: 150px; }
+.statusColumn { width: 190px; }
+.actionsColumn { width: 220px; }
 
 /* Hover da Linha */
 .table tbody tr {
@@ -416,21 +395,25 @@
 /* Conteúdo das Células */
 .advertiserInfo {
   overflow: hidden;
+  min-width: 0;
 }
 
 .advertiserName {
   font-weight: 600;
   color: var(--light-color);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   margin-bottom: 4px;
+  line-height: 1.35;
 }
 
 .profileName {
+  display: block;
   font-weight: 400;
   color: var(--primary-color);
   font-size: 11px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
 }
 
 .advertiserEmail {
@@ -470,6 +453,8 @@
   font-size: 11px;
   color: var(--light-complementary-color);
 }
+
+.contactClicks { font-size: 11px; color: var(--primary-color); margin-top: 3px; }
 
 /* Badges e Status */
 .genderBadge {

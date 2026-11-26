@@ -395,6 +395,7 @@ model ProducerProfile {
   lastWeekViewsUpdatedAt DateTime?
   profileViews ProfileView[]
   profileVisitors ProfileVisitor[]
+  contactClicks   ContactClick[]
   reviews     Review[]
 }
 
@@ -424,6 +425,17 @@ model ProducerContact {
   option     ContactOption   @relation(fields: [contactId], references: [id])
 
   @@unique([profileId, contactId, value])
+}
+
+model ContactClick {
+  id        Int             @id @default(autoincrement())
+  profileId Int
+  contactType String
+  visitorHash String @db.Char(64)
+  clickedAt DateTime        @default(now())
+  profile   ProducerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, clickedAt])
 }
 
 model ProducerLocal {

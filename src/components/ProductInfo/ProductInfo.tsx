@@ -925,6 +925,14 @@ function ProductInfo({ producer, canEdit }: ProductInfoProps) {
                 className={`${styles.contactButton} ${config.className}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  void fetch("/api/contact-click", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ profileId: localProducer.profile.id, contactType: key }),
+                    keepalive: true,
+                  }).catch(() => {});
+                }}
               >
                 <Icon />
               </a>

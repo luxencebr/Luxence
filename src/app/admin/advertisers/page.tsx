@@ -22,6 +22,7 @@ interface Advertiser {
   userId: number;
   name: string;
   producerName: string;
+  profileName: string;
   email: string;
   gender: "MALE" | "FEMALE" | "TRANS";
   signature: "COPPER" | "SILVER" | "GOLD" | "DIAMOND";
@@ -32,6 +33,7 @@ interface Advertiser {
   profile: {
     id: number;
     views: number;
+    contactClicks: number;
     weeklyViews: number;
     contacts: number;
   } | null;
@@ -465,6 +467,15 @@ export default function AdvertisersPage() {
 
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
+            <colgroup>
+              <col className={styles.dateColumn} />
+              <col className={styles.viewsColumn} />
+              <col className={styles.advertiserColumn} />
+              <col className={styles.genderColumn} />
+              <col className={styles.planColumn} />
+              <col className={styles.statusColumn} />
+              <col className={styles.actionsColumn} />
+            </colgroup>
             <thead>
               <tr>
                 <th>
@@ -501,7 +512,7 @@ export default function AdvertisersPage() {
                     onClick={() => handleSort("views")}
                     className={styles.headerSortButton}
                   >
-                    <span className={styles.headerText}>Views</span>
+                    <span className={styles.headerText}>Visualizações / Contatos</span>
                     <div className={styles.sortArrows}>
                       <ChevronUp
                         size={10}
@@ -706,16 +717,19 @@ export default function AdvertisersPage() {
                             <div className={styles.weeklyViews}>
                               {advertiser.profile?.weeklyViews || 0} esta semana
                             </div>
+                            <div className={styles.contactClicks}>
+                              {advertiser.profile?.contactClicks || 0} cliques em contato
+                            </div>
                           </div>
                         </td>
 
                         <td>
                           <div className={styles.advertiserInfo}>
                             <div className={styles.advertiserName}>
-                              {advertiser.name}
-                              {advertiser.producerName && (
+                              {advertiser.name || "Nome não informado"}
+                              {advertiser.profileName && advertiser.profileName !== advertiser.name && (
                                 <span className={styles.profileName}>
-                                  ({advertiser.producerName})
+                                  Perfil: {advertiser.profileName}
                                 </span>
                               )}
                             </div>
@@ -909,10 +923,10 @@ export default function AdvertisersPage() {
                   </button>
                   <div className={styles.cardInfo}>
                     <div className={styles.cardName}>
-                      {advertiser.name}
-                      {advertiser.producerName && (
+                      {advertiser.name || "Nome não informado"}
+                      {advertiser.profileName && advertiser.profileName !== advertiser.name && (
                         <span className={styles.cardProfileName}>
-                          ({advertiser.producerName})
+                          Perfil: {advertiser.profileName}
                         </span>
                       )}
                     </div>
